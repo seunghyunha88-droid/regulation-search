@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 규정 검색앱</title>
+
+    <style>
+        body {
+            font-family: "맑은 고딕", sans-serif;
+            background: #f1f5f9;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            color: #1e293b;
+        }
+
+        h1 {
+            color: #b91c1c;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .article {
+            background: white;
+            padding: 20px;
+            margin: 12px 0;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .article h3 {
+            color: #2563eb;
+            margin-top: 0;
+        }
+
+        .article p {
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        #count {
+            color: #64748b;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>도시정비사업 규정 검색시스템</h1>
+    <p>조문 번호 또는 키워드를 검색하세요.</p>
+
+    <input
+        id="search"
+        type="text"
+        placeholder="예: 정비, 지원, 목적"
+        oninput="searchRegulations()"
+    >
+
+    <p id="count"></p>
+    <div id="results"></div>
+
+    <footer>
+        Version 1.0 | 학습용 가상 규정
+    </footer>
+
+    <script>
+        const regulations = [
+            {
+                title: "제1조 (목적)",
+                body: "이 규정은 도시정비사업의 효율적인 추진을 위하여 필요한 사항을 정함을 목적으로 한다."
+            },
+            {
+                title: "제2조 (정의)",
+                body: "정비사업이란 노후·불량 건축물을 정비하고 주거환경을 개선하는 사업을 말한다."
+            },
+            {
+                title: "제3조 (지원대상)",
+                body: "지원대상은 정비사업을 추진하는 조합 및 사업시행자로 한다."
+            },
+            {
+               title: "제4조 (지원절차)",
+                body: "사업시행자는 지원신청서를 제출하여야 하며, 심사를 거쳐 지원 여부를 결정한다."
+}
+        ];
+
+        function searchRegulations() {
+            const keyword = document
+                .getElementById("search")
+                .value.trim();
+
+            const filtered = regulations.filter(
+                item => (item.title + item.body)
+                    .includes(keyword)
+            );
+
+            document.getElementById("count")
+                .textContent = `검색 결과: ${filtered.length}건`;
+
+            document.getElementById("results")
+                .innerHTML = filtered.length > 0
+                ? filtered.map(item => `
+                    <div class="article">
+                        <h3>${item.title}</h3>
+                        <p>${item.body}</p>
+                    </div>
+                `).join("")
+                : "<p>검색 결과가 없습니다.</p>";
+        }
+
+        searchRegulations();
+    </script>
+
+</body>
+</html>
