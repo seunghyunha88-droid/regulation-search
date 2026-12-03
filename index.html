@@ -7,38 +7,94 @@
     <title>나의 규정 검색앱</title>
 
     <style>
+        :root {
+            color-scheme: light;
+            --background: #f1f5f9;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --heading: #b91c1c;
+            --article-heading: #2563eb;
+            --border: #cbd5e1;
+            --card-border: #e2e8f0;
+        }
+
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --background: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --muted: #cbd5e1;
+            --heading: #fca5a5;
+            --article-heading: #93c5fd;
+            --border: #64748b;
+            --card-border: #475569;
+        }
+
         body {
             font-family: "맑은 고딕", sans-serif;
-            background: #f1f5f9;
+            background: var(--background);
             max-width: 800px;
             margin: 40px auto;
             padding: 20px;
-            color: #1e293b;
+            color: var(--text);
         }
 
         h1 {
-            color: #b91c1c;
+            color: var(--heading);
         }
 
-        input {
+        .search-controls {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        #search {
+            flex: 1;
+            min-width: 0;
+        }
+
+        input, textarea {
             width: 100%;
             padding: 14px;
             font-size: 16px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid var(--border);
             border-radius: 8px;
             box-sizing: border-box;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        button {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            color: var(--text);
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .article button {
+            margin-top: 12px;
+        }
+
+        #copy-text {
+            margin-top: 8px;
+            resize: vertical;
         }
 
         .article {
-            background: white;
+            background: var(--surface);
             padding: 20px;
             margin: 12px 0;
             border-radius: 8px;
-            border: 1px solid #e2e8f0;
+            border: 1px solid var(--card-border);
         }
 
         .article h3 {
-            color: #2563eb;
+            color: var(--article-heading);
             margin-top: 0;
         }
 
@@ -48,40 +104,46 @@
         }
 
         #count {
-            color: #64748b;
+            color: var(--muted);
         }
 
         footer {
             margin-top: 30px;
-            color: #64748b;
+            color: var(--muted);
             font-size: 13px;
         }
         mark {
-    background-color: #fde047;
-    color: #1e293b;
-    border-radius: 2px;
-    padding: 0 2px;
-}
+            background-color: #fde047;
+            color: #1e293b;
+            border-radius: 2px;
+            padding: 0 2px;
+        }
     </style>
 </head>
 
 <body>
 
     <h1>도시정비사업 규정 검색시스템</h1>
+    <button id="theme-toggle" type="button" aria-pressed="false">Dark Mode</button>
     <p>조문 번호 또는 키워드를 검색하세요.</p>
 
-    <input
-        id="search"
-        type="text"
-        placeholder="조문 번호 또는 검색어를 입력하세요."
-        oninput="searchRegulations()"
-    >
+    <div class="search-controls">
+        <input
+            id="search"
+            type="text"
+            aria-label="조문 번호 또는 검색어"
+            placeholder="조문 번호 또는 검색어를 입력하세요."
+        >
+        <button id="clear-search" type="button">Clear</button>
+    </div>
 
     <p id="count"></p>
+    <p id="copy-status" role="status"></p>
+    <textarea id="copy-text" rows="4" aria-label="복사할 조문 원문" readonly hidden></textarea>
     <div id="results"></div>
 
     <footer>
-        Version 1.3 | 학습용 가상 규정
+        Version 1.4 | 학습용 가상 규정
     </footer>
 
     <script>
@@ -124,31 +186,89 @@ function highlightKeyword(text, keyword) {
             `<mark>${escapeHtml(keyword)}</mark>`
         );
 }
+        const searchInput = document.getElementById("search");
+        const results = document.getElementById("results");
+        const copyStatus = document.getElementById("copy-status");
+        const copyText = document.getElementById("copy-text");
+        const themeToggle = document.getElementById("theme-toggle");
+        const themeStorageKey = "regulation-search-theme";
+
+        function setDarkMode(enabled) {
+            document.documentElement.dataset.theme = enabled ? "dark" : "light";
+            themeToggle.setAttribute("aria-pressed", String(enabled));
+        }
+
+        function restoreTheme() {
+            try {
+                setDarkMode(localStorage.getItem(themeStorageKey) === "dark");
+            } catch {
+                setDarkMode(false);
+            }
+        }
+
+        async function copyRegulation(item) {
+            const text = `${item.title}\n${item.body}`;
+
+            try {
+                await navigator.clipboard.writeText(text);
+                copyText.hidden = true;
+                copyStatus.textContent = `${item.title} 조문을 복사했습니다.`;
+            } catch {
+                copyStatus.textContent = "자동 복사를 사용할 수 없습니다. 선택된 원문을 직접 복사하세요.";
+                copyText.value = text;
+                copyText.hidden = false;
+                copyText.focus();
+                copyText.select();
+            }
+        }
+
         function searchRegulations() {
-            const keyword = document
-                .getElementById("search")
-                .value.trim();
+            const keyword = searchInput.value.trim();
+            copyStatus.textContent = "";
+            copyText.hidden = true;
 
             const filtered = regulations.filter(
                 item => (item.title + item.body)
                     .includes(keyword)
             );
 
-            document.getElementById("count")
-    .textContent =
-        `전체 ${regulations.length}건 중 ${filtered.length}건 검색`;
+            document.getElementById("count").textContent =
+                `전체 ${regulations.length}건 중 ${filtered.length}건 검색`;
 
-            document.getElementById("results")
-                .innerHTML = filtered.length > 0
-                ? filtered.map(item => `
+            results.innerHTML = filtered.length > 0
+                ? filtered.map((item, index) => `
                     <div class="article">
                         <h3>${highlightKeyword(item.title, keyword)}</h3>
                         <p>${highlightKeyword(item.body, keyword)}</p>
-                        </div>
+                        <button type="button" data-copy-index="${index}">Copy</button>
+                    </div>
                 `).join("")
                 : "<p>검색 결과가 없습니다.</p>";
+
+            results.querySelectorAll("[data-copy-index]").forEach(button => {
+                button.addEventListener("click", () => {
+                    copyRegulation(filtered[button.dataset.copyIndex]);
+                });
+            });
         }
 
+        searchInput.addEventListener("input", searchRegulations);
+        document.getElementById("clear-search").addEventListener("click", () => {
+            searchInput.value = "";
+            searchRegulations();
+            searchInput.focus();
+        });
+        themeToggle.addEventListener("click", () => {
+            const enabled = themeToggle.getAttribute("aria-pressed") !== "true";
+            setDarkMode(enabled);
+            try {
+                localStorage.setItem(themeStorageKey, enabled ? "dark" : "light");
+            } catch {
+                // 저장소가 차단된 경우에도 현재 페이지의 테마는 적용된다.
+            }
+        });
+
+        restoreTheme();
         searchRegulations();
     </script>
 
