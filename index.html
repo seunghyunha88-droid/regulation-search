@@ -56,6 +56,12 @@
             color: #64748b;
             font-size: 13px;
         }
+        mark {
+    background-color: #fde047;
+    color: #1e293b;
+    border-radius: 2px;
+    padding: 0 2px;
+}
     </style>
 </head>
 
@@ -75,7 +81,7 @@
     <div id="results"></div>
 
     <footer>
-        Version 1.1 | 학습용 가상 규정
+        Version 1.2 | 학습용 가상 규정
     </footer>
 
     <script>
@@ -97,7 +103,27 @@
                 body: "사업시행자는 지원신청서를 제출하여야 하며, 심사를 거쳐 지원 여부를 결정한다."
 }
         ];
+    function escapeHtml(text) {
+    return text
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
 
+function highlightKeyword(text, keyword) {
+    if (!keyword) {
+        return escapeHtml(text);
+    }
+
+    return text
+        .split(keyword)
+        .map(part => escapeHtml(part))
+        .join(
+            `<mark>${escapeHtml(keyword)}</mark>`
+        );
+}
         function searchRegulations() {
             const keyword = document
                 .getElementById("search")
@@ -115,9 +141,9 @@
                 .innerHTML = filtered.length > 0
                 ? filtered.map(item => `
                     <div class="article">
-                        <h3>${item.title}</h3>
-                        <p>${item.body}</p>
-                    </div>
+                        <h3>${highlightKeyword(item.title, keyword)}</h3>
+                        <p>${highlightKeyword(item.body, keyword)}</p>
+                        </div>
                 `).join("")
                 : "<p>검색 결과가 없습니다.</p>";
         }
