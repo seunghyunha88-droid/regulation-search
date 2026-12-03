@@ -81,7 +81,7 @@
     <div id="results"></div>
 
     <footer>
-        Version 1.2 | 학습용 가상 규정
+        Version 1.3 | 학습용 가상 규정
     </footer>
 
     <script>
@@ -135,7 +135,8 @@ function highlightKeyword(text, keyword) {
             );
 
             document.getElementById("count")
-                .textContent = `검색 결과: ${filtered.length}건`;
+    .textContent =
+        `전체 ${regulations.length}건 중 ${filtered.length}건 검색`;
 
             document.getElementById("results")
                 .innerHTML = filtered.length > 0
