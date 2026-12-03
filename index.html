@@ -105,7 +105,7 @@
 
             const filtered = regulations.filter(
                 item => (item.title + item.body)
-                    .includesERROR(keyword)
+                    .includes(keyword)
             );
 
             document.getElementById("count")
